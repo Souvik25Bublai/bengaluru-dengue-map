@@ -1,173 +1,157 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2775.2">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bengaluru Dengue Hotspot Map (198 BBMP Wards)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    html, body, #map { height: 100%; width: 100%; background: #f4f6f8; }
+    .controls {
+      position: fixed; top: 10px; left: 10px; right: 10px; z-index: 1000;
+      display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none;
+    }
+    .controls button {
+      pointer-events: auto; border: none; border-radius: 20px; padding: 8px 12px;
+      font-size: 13px; font-weight: 600; background: #fff; color: #1f2937;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18); cursor: pointer;
+    }
+    .controls button.active { background: #1f2937; color: #fff; }
+    .controls button.gps { background: #0f766e; color: #fff; }
+    .info-card {
+      position: fixed; bottom: 14px; left: 10px; right: 10px; z-index: 1000;
+      background: #fff; border-radius: 12px; padding: 12px 14px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.2); font-size: 13px; color: #1f2937;
+      max-width: 440px; margin: 0 auto;
+    }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 12px;
+      font-size: 11px; font-weight: 700; color: #fff; margin-left: 6px;
+    }
+    .b-pers { background: #b91c1c; }
+    .b-spor { background: #2563eb; }
+    .b-non  { background: #6b7280; }
+    .muted { color: #6b7280; font-size: 11px; margin-top: 4px; }
   </style>
 </head>
 <body>
-<p class="p1">&lt;!DOCTYPE html&gt;</p>
-<p class="p1">&lt;html lang="en"&gt;</p>
-<p class="p1">&lt;head&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;Bengaluru Dengue Hotspot Map (198 BBMP Wards)&lt;/title&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>html, body, #map { height: 100%; width: 100%; background: #f4f6f8; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.controls {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>position: fixed; top: 10px; left: 10px; right: 10px; z-index: 1000;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.controls button {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>pointer-events: auto; border: none; border-radius: 20px; padding: 8px 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 13px; font-weight: 600; background: #fff; color: #1f2937;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: 0 2px 6px rgba(0,0,0,0.18); cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.controls button.active { background: #1f2937; color: #fff; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.controls button.gps { background: #0f766e; color: #fff; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.info-card {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>position: fixed; bottom: 14px; left: 10px; right: 10px; z-index: 1000;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #fff; border-radius: 12px; padding: 12px 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: 0 4px 14px rgba(0,0,0,0.2); font-size: 13px; color: #1f2937;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>max-width: 440px; margin: 0 auto;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.badge {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: inline-block; padding: 2px 8px; border-radius: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 11px; font-weight: 700; color: #fff; margin-left: 6px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.b-pers { background: #b91c1c; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.b-spor { background: #2563eb; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.b-non<span class="Apple-converted-space">  </span>{ background: #6b7280; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.muted { color: #6b7280; font-size: 11px; margin-top: 4px; }</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
-<p class="p1">&lt;/head&gt;</p>
-<p class="p1">&lt;body&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="map"&gt;&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="controls"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="gps" onclick="locateUser()"&gt;📍 Where am I?&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="active" data-filter="all" onclick="setFilter('all', this)"&gt;All&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;button data-filter="hotspots" onclick="setFilter('hotspots', this)"&gt;Hotspots&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;button data-filter="primary" onclick="setFilter('primary', this)"&gt;Primary 6&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;button onclick="toggleBasemap()"&gt;🗺️ Basemap&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="info-card" id="info"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;strong&gt;Bengaluru Ward Dengue Hotspots&lt;/strong&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="muted"&gt;Tap &lt;b&gt;📍 Where am I?&lt;/b&gt; to check your current ward, or tap any polygon. Legacy 198-ward BBMP boundaries; 2016–2019 retrospective preprint data (not clinical advice).&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"&gt;&lt;/script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://unpkg.com/@turf/turf@6/turf.min.js"&gt;&lt;/script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const map = L.map('map', { zoomControl: false }).setView([12.9716, 77.5946], 11);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const osm = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>attribution: '&amp;copy; OpenStreetMap &amp;copy; CARTO', maxZoom: 19</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}).addTo(map);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>let basemapOn = true;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>let wardData = null;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>let wardLayer = null;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>let userMarker = null;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>let currentFilter = 'all';</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function getColor(p) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (p.hotspot_status === 'Persistent Hotspot') return '#dc2626';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (p.hotspot_status === 'Sporadic Hotspot') <span class="Apple-converted-space">  </span>return '#2563eb';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return '#cbd5e1';</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function styleFeature(feature) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const p = feature.properties;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const show =</p>
-<p class="p1"><span class="Apple-converted-space">        </span>currentFilter === 'all' ||</p>
-<p class="p1"><span class="Apple-converted-space">        </span>(currentFilter === 'hotspots' &amp;&amp; p.hotspot_status !== 'Non-Hotspot') ||</p>
-<p class="p1"><span class="Apple-converted-space">        </span>(currentFilter === 'primary' &amp;&amp; p.is_primary_cluster);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>return {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>fillColor: getColor(p),</p>
-<p class="p1"><span class="Apple-converted-space">        </span>weight: p.is_primary_cluster ? 2.5 : 1,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>opacity: show ? 1 : 0.15,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>color: p.is_primary_cluster ? '#7f1d1d' : '#475569',</p>
-<p class="p1"><span class="Apple-converted-space">        </span>fillOpacity: show ? (p.hotspot_status === 'Non-Hotspot' ? 0.25 : 0.6) : 0.05</p>
-<p class="p1"><span class="Apple-converted-space">      </span>};</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function renderCard(p, prefix = '') {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const cls = p.hotspot_status === 'Persistent Hotspot' ? 'b-pers'</p>
-<p class="p1"><span class="Apple-converted-space">                </span>: p.hotspot_status === 'Sporadic Hotspot' <span class="Apple-converted-space">  </span>? 'b-spor' : 'b-non';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const primaryTag = p.is_primary_cluster ? ' · Primary Cluster (6 wards)' : '';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('info').innerHTML = `</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;&lt;strong&gt;${prefix}Ward ${p.WARD_NO}: ${p.WARD_NAME}&lt;/strong&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="badge ${cls}"&gt;${p.hotspot_status}&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="muted"&gt;${p.ASS_CONST1} · ${Number(p.pop_density).toLocaleString()} people/km² · ${p.AREA_SQ_KM} km²${primaryTag}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>`;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>fetch('bbmp_dengue_wards.geojson')</p>
-<p class="p1"><span class="Apple-converted-space">      </span>.then(r =&gt; r.json())</p>
-<p class="p1"><span class="Apple-converted-space">      </span>.then(data =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>wardData = data;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>wardLayer = L.geoJSON(wardData, {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>style: styleFeature,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>onEachFeature: (f, layer) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>layer.on('click', () =&gt; renderCard(f.properties));</p>
-<p class="p1"><span class="Apple-converted-space">          </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}).addTo(map);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>map.fitBounds(wardLayer.getBounds());</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function setFilter(f, btn) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>currentFilter = f;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.querySelectorAll('.controls button[data-filter]').forEach(b =&gt; b.classList.remove('active'));</p>
-<p class="p1"><span class="Apple-converted-space">      </span>btn.classList.add('active');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (wardLayer) wardLayer.setStyle(styleFeature);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function toggleBasemap() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>basemapOn = !basemapOn;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (basemapOn) osm.addTo(map); else map.removeLayer(osm);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function locateUser() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (!navigator.geolocation) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>alert('Geolocation is not supported by your browser.');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>navigator.geolocation.getCurrentPosition(pos =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const lat = pos.coords.latitude;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const lng = pos.coords.longitude;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (userMarker) map.removeLayer(userMarker);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>userMarker = L.circleMarker([lat, lng], {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>radius: 8, color: '#fff', weight: 2, fillColor: '#0f766e', fillOpacity: 1</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}).addTo(map);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>map.setView([lat, lng], 14);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (!wardData) return;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const pt = turf.point([lng, lat]);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const match = wardData.features.find(f =&gt; turf.booleanPointInPolygon(pt, f));</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (match) {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>renderCard(match.properties, '📍 You are in ');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>document.getElementById('info').innerHTML =</p>
-<p class="p1"><span class="Apple-converted-space">            </span>`&lt;strong&gt;📍 Outside 198 BBMP Ward Boundaries&lt;/strong&gt;</p>
-<p class="p1"><span class="Apple-converted-space">             </span>&lt;div class="muted"&gt;${lat.toFixed(5)}, ${lng.toFixed(5)}&lt;/div&gt;`;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}, () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>alert('Could not get your location. Enable location permission and ensure HTTPS.');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}, { enableHighAccuracy: true });</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/script&gt;</p>
-<p class="p1">&lt;/body&gt;</p>
-<p class="p1">&lt;/html&gt;</p>
+  <div id="map"></div>
+
+  <div class="controls">
+    <button class="gps" onclick="locateUser()">📍 Where am I?</button>
+    <button class="active" data-filter="all" onclick="setFilter('all', this)">All</button>
+    <button data-filter="hotspots" onclick="setFilter('hotspots', this)">Hotspots</button>
+    <button data-filter="primary" onclick="setFilter('primary', this)">Primary 6</button>
+    <button onclick="toggleBasemap()">🗺️ Basemap</button>
+  </div>
+
+  <div class="info-card" id="info">
+    <strong>Bengaluru Ward Dengue Hotspots</strong>
+    <div class="muted">Tap <b>📍 Where am I?</b> to check your current ward, or tap any polygon. Legacy 198-ward BBMP boundaries; 2016–2019 retrospective preprint data (not clinical advice).</div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
+  <script>
+    const map = L.map('map', { zoomControl: false }).setView([12.9716, 77.5946], 11);
+    const osm = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 19
+    }).addTo(map);
+
+    let basemapOn = true;
+    let wardData = null;
+    let wardLayer = null;
+    let userMarker = null;
+    let currentFilter = 'all';
+
+    function getColor(p) {
+      if (p.hotspot_status === 'Persistent Hotspot') return '#dc2626';
+      if (p.hotspot_status === 'Sporadic Hotspot')   return '#2563eb';
+      return '#cbd5e1';
+    }
+
+    function styleFeature(feature) {
+      const p = feature.properties;
+      const show =
+        currentFilter === 'all' ||
+        (currentFilter === 'hotspots' && p.hotspot_status !== 'Non-Hotspot') ||
+        (currentFilter === 'primary' && p.is_primary_cluster);
+
+      return {
+        fillColor: getColor(p),
+        weight: p.is_primary_cluster ? 2.5 : 1,
+        opacity: show ? 1 : 0.15,
+        color: p.is_primary_cluster ? '#7f1d1d' : '#475569',
+        fillOpacity: show ? (p.hotspot_status === 'Non-Hotspot' ? 0.25 : 0.6) : 0.05
+      };
+    }
+
+    function renderCard(p, prefix = '') {
+      const cls = p.hotspot_status === 'Persistent Hotspot' ? 'b-pers'
+                : p.hotspot_status === 'Sporadic Hotspot'   ? 'b-spor' : 'b-non';
+      const primaryTag = p.is_primary_cluster ? ' · Primary Cluster (6 wards)' : '';
+      document.getElementById('info').innerHTML = `
+        <div><strong>${prefix}Ward ${p.WARD_NO}: ${p.WARD_NAME}</strong>
+          <span class="badge ${cls}">${p.hotspot_status}</span>
+        </div>
+        <div class="muted">${p.ASS_CONST1} · ${Number(p.pop_density).toLocaleString()} people/km² · ${p.AREA_SQ_KM} km²${primaryTag}</div>
+      `;
+    }
+
+    fetch('bbmp_dengue_wards.geojson')
+      .then(r => r.json())
+      .then(data => {
+        wardData = data;
+        wardLayer = L.geoJSON(wardData, {
+          style: styleFeature,
+          onEachFeature: (f, layer) => {
+            layer.on('click', () => renderCard(f.properties));
+          }
+        }).addTo(map);
+        map.fitBounds(wardLayer.getBounds());
+      });
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll('.controls button[data-filter]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (wardLayer) wardLayer.setStyle(styleFeature);
+    }
+
+    function toggleBasemap() {
+      basemapOn = !basemapOn;
+      if (basemapOn) osm.addTo(map); else map.removeLayer(osm);
+    }
+
+    function locateUser() {
+      if (!navigator.geolocation) {
+        alert('Geolocation is not supported by your browser.');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(pos => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        if (userMarker) map.removeLayer(userMarker);
+        userMarker = L.circleMarker([lat, lng], {
+          radius: 8, color: '#fff', weight: 2, fillColor: '#0f766e', fillOpacity: 1
+        }).addTo(map);
+        map.setView([lat, lng], 14);
+
+        if (!wardData) return;
+        const pt = turf.point([lng, lat]);
+        const match = wardData.features.find(f => turf.booleanPointInPolygon(pt, f));
+        if (match) {
+          renderCard(match.properties, '📍 You are in ');
+        } else {
+          document.getElementById('info').innerHTML =
+            `<strong>📍 Outside 198 BBMP Ward Boundaries</strong>
+             <div class="muted">${lat.toFixed(5)}, ${lng.toFixed(5)}</div>`;
+        }
+      }, () => {
+        alert('Could not get your location. Enable location permission and ensure HTTPS.');
+      }, { enableHighAccuracy: true });
+    }
+  </script>
 </body>
 </html>
